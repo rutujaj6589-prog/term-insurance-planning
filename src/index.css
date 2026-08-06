@@ -113,7 +113,7 @@ main > section {
   .contact-actions { flex-direction: column !important; align-items: stretch !important; }
   .contact-actions a { width: 100%; justify-content: center; }
   .why-essential-grid { grid-template-columns: 1fr !important; }
-  .life-stages-grid { grid-template-columns: 1fr !important; }
+  .life-stages-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 18px !important; }
   .life-stages-detail-row { flex-direction: column !important; align-items: flex-start !important; }
   .life-stages-detail-progress { flex-direction: row !important; justify-content: center; width: 100%; }
   .testimonials-row { flex-direction: column !important; }
@@ -126,7 +126,7 @@ main > section {
 
 @media (max-width: 640px) {
   .why-essential-grid { grid-template-columns: 1fr; }
-  .life-stages-grid { grid-template-columns: 1fr; }
+  .life-stages-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 18px !important; }
   .hero-grid { padding: 0 12px !important; }
   .hero-visual { min-height: 320px !important; }
   .hero-image-container { width: 100% !important; max-width: 100% !important; }
