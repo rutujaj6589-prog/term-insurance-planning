@@ -3,13 +3,18 @@ import { ShieldCheck, Users, Calculator } from 'lucide-react'
 import familyImg from '../../assets/family_hero.png'
 
 /* ── Floating badge card ── */
-const FloatCard = ({
-  icon, title, subtitle, style, delay = 0,
-}: {
-  icon: React.ReactNode; title: string; subtitle: string
-  style?: React.CSSProperties; delay?: number
-}) => (
+type FloatCardProps = {
+  icon: React.ReactNode
+  title: string
+  subtitle: string
+  style?: React.CSSProperties
+  delay?: number
+  className?: string
+}
+
+const FloatCard = ({ icon, title, subtitle, style, delay = 0, className }: FloatCardProps) => (
   <motion.div
+    className={className}
     initial={{ opacity: 0, scale: 0.8, y: 8 }}
     animate={{ opacity: 1, scale: 1, y: 0 }}
     transition={{ delay, type: 'spring', stiffness: 200, damping: 20 }}
