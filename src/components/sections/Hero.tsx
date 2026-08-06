@@ -238,7 +238,7 @@ const Hero = () => {
                   style={{
                     display: 'inline-flex', alignItems: 'center', gap: '7px',
                     background: 'rgba(15,61,46,0.08)', border: '1px solid rgba(15,61,46,0.15)',
-                    borderRadius: '999px', padding: '5px 14px', marginBottom: '18px',
+                    borderRadius: '999px', padding: '5px 14px', margin: '12px 0 18px',
                   }}
                 >
                   <Users size={13} color="#0f3d2e" />
