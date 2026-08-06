@@ -190,7 +190,27 @@ const Navbar = () => {
               style={{ position: 'absolute', top: 0, right: 0, height: '100%', width: '280px', background: 'white', padding: '24px', overflowY: 'auto' }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px' }}>
-                <span style={{ fontFamily: 'Inter, sans-serif', fontWeight: 900, fontSize: '18px', color: '#135c42' }}>Family First</span>
+                <a href="#home" onClick={() => setIsMobileOpen(false)} style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none' }}>
+                  <div style={{
+                    width: 40, height: 40,
+                    background: '#135c42',
+                    borderRadius: '10px',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    boxShadow: '0 4px 12px rgba(15,61,46,0.2)',
+                  }}>
+                    <svg width="20" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                  </div>
+                  <div style={{ lineHeight: 1.1 }}>
+                    <div style={{ fontFamily: 'Inter, sans-serif', fontWeight: 900, fontSize: '18px', color: '#135c42', letterSpacing: '-0.02em' }}>
+                      Family First
+                    </div>
+                    <div style={{ fontSize: '10.5px', fontWeight: 800, letterSpacing: '0.08em', color: '#2a785b', textTransform: 'uppercase', marginTop: '1px' }}>
+                      INSURANCE
+                    </div>
+                  </div>
+                </a>
                 <button onClick={() => setIsMobileOpen(false)} style={{ background: '#f0f0f0', border: 'none', borderRadius: '8px', padding: '6px', cursor: 'pointer' }}>
                   <X size={20} color="#0f3d2e" />
                 </button>
