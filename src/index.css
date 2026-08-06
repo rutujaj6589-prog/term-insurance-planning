@@ -1,0 +1,141 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap');
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --color-primary:    #0f3d2e;
+  --color-primary-mid: #1a5c42;
+  --color-primary-light: #e8f5ef;
+  --color-secondary: #c8a96e;
+  --color-bg:        #f5f0e8;
+  --color-bg-alt:    #eee8db;
+  --color-text:      #1c2e25;
+  --color-muted:     #5a6b61;
+  --color-white:     #ffffff;
+  --color-card-bg:   rgba(255,255,255,0.95);
+  --color-border:    rgba(15,61,46,0.12);
+
+  --font-heading: 'Playfair Display', serif;
+  --font-body:    'Inter', sans-serif;
+  --radius-card:  16px;
+  --shadow-card:  0 8px 32px rgba(15,61,46,0.12);
+  --shadow-float: 0 4px 24px rgba(15,61,46,0.15);
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--color-bg);
+  color: var(--color-text);
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  color: var(--color-text);
+  line-height: 1.2;
+}
+
+a { text-decoration: none; color: inherit; }
+
+img { max-width: 100%; display: block; }
+
+/* ── Container ── */
+.container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ── Section spacing ── */
+main > section {
+  padding: 72px 0 !important;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--color-bg); }
+::-webkit-scrollbar-thumb { background: var(--color-primary); border-radius: 3px; }
+
+/* ── Glass Card ── */
+.glass-card {
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.7);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-float);
+}
+
+/* ── Animations ── */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-8px); }
+}
+@keyframes pulse-ring {
+  0%   { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(1.15); opacity: 0; }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes shine {
+  0%   { left: -100%; }
+  60%  { left: 130%; }
+  100% { left: 130%; }
+}
+
+.animate-float { animation: float 3.5s ease-in-out infinite; }
+.animate-fade-up { animation: fade-up 0.6s ease-out forwards; }
+
+/* Responsive helpers */
+@media (max-width: 1200px) {
+  .why-essential-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .life-stages-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px) {
+  .compare-grid { grid-template-columns: 1fr !important; }
+  .compare-card { grid-template-columns: 1fr !important; }
+  .compare-result { width: 100% !important; max-width: none !important; }
+  .contact-grid { grid-template-columns: 1fr !important; }
+  .contact-grid > * { width: 100%; }
+  .contact-actions { flex-direction: column !important; align-items: stretch !important; }
+  .contact-actions a { width: 100%; justify-content: center; }
+  .why-essential-grid { grid-template-columns: 1fr !important; }
+  .life-stages-grid { grid-template-columns: 1fr !important; }
+  .life-stages-detail-row { flex-direction: column !important; align-items: flex-start !important; }
+  .life-stages-detail-progress { flex-direction: row !important; justify-content: center; width: 100%; }
+  .testimonials-row { flex-direction: column !important; }
+  .testimonials-row > button { width: 100%; }
+  .testimonials-slider { grid-template-columns: repeat(1, minmax(0, 1fr)) !important; }
+  .footer-grid { grid-template-columns: 1fr !important; }
+  .footer-bottom { flex-direction: column !important; align-items: flex-start !important; }
+  .hero-trust-item-expert { display: none !important; }
+}
+
+@media (max-width: 640px) {
+  .why-essential-grid { grid-template-columns: 1fr; }
+  .life-stages-grid { grid-template-columns: 1fr; }
+  .hero-grid { padding: 0 12px !important; }
+  .hero-visual { min-height: 320px !important; }
+  .hero-image-container { width: 100% !important; max-width: 100% !important; }
+  .contact-actions { gap: 14px !important; }
+  .container { padding: 0 16px !important; }
+}
+
+@media (max-width: 480px) {
+  .compare-card { padding: 20px 16px !important; }
+  .contact-actions a { font-size: 14px !important; }
+  .footer-bottom { gap: 16px !important; }
+}
