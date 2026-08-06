@@ -64,7 +64,7 @@ export default function Footer() {
           {/* brand col */}
           <div>
             {/* logo */}
-            <div style={{ display:'flex', alignItems:'center', gap:'10px', marginBottom:'16px' }}>
+            <div style={{ display:'flex', alignItems:'center', gap:'14px', marginBottom:'22px' }}>
               <div style={{
                 width:40, height:40, borderRadius:'10px',
                 background:'white',
