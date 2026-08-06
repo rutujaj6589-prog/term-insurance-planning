@@ -226,7 +226,9 @@ export default function LifeStages() {
                   x1={x1} y1={y} x2={x2} y2={y}
                   stroke="url(#lineGrad)"
                   strokeWidth="2.5"
-                  strokeDasharray="7 6"
+                  strokeDasharray="6 8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                   filter="url(#lineglow)"
                   initial={{ pathLength:0, opacity:0 }}
                   animate={inView ? { pathLength:1, opacity:1 } : {}}
