@@ -214,8 +214,6 @@ const MobileStageCard = ({
           }}>
             {String(i + 1).padStart(2, '0')}
           </span>
-          {/* Emoji */}
-          <span style={{ fontSize: '20px', lineHeight: 1 }}>{s.emoji}</span>
           {/* Label */}
           <motion.span
             animate={{ color: isActive ? s.color : '#1c2e25' }}
