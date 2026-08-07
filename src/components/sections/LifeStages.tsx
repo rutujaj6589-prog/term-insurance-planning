@@ -63,7 +63,7 @@ const stages = [
     glow:   'rgba(59,158,126,0.30)',
     label: 'Children',
     desc: 'Secure their dreams and education.',
-    detail: 'Children\'s education costs rise 10% annually. A term plan guarantees their future never pauses, no matter what.',
+    detail: "Children's education costs rise 10% annually. A term plan guarantees their future never pauses, no matter what.",
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
         <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
@@ -109,12 +109,193 @@ const stages = [
   },
 ]
 
-/* ── connecting line SVG between exactly 6 circles ─────────
-   Circle diameter = 88px. Each column = 1/6 of container.
-   Centre of each circle = (col_index + 0.5) / 6 * 100%
-   Line sits at y = 44 (half of 88px circle height)          */
 const CIRCLE_D = 68
 const HALF = CIRCLE_D / 2  // 34
+
+/* ── Mobile vertical stepper card ── */
+const MobileStageCard = ({
+  s, i, active, setActive, inView,
+}: {
+  s: typeof stages[0]
+  i: number
+  active: number | null
+  setActive: (v: number | null) => void
+  inView: boolean
+}) => {
+  const isActive = active === s.id
+  const isLast = i === stages.length - 1
+  const lightBg2 = s.bgFrom.replace(/[\d.]+\)$/, '0.12)')
+  const lightBorder = s.bgFrom.replace(/[\d.]+\)$/, '0.22)')
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: -24 }}
+      animate={inView ? { opacity: 1, x: 0 } : {}}
+      transition={{ delay: 0.15 + i * 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      style={{ display: 'flex', gap: '0', position: 'relative' }}
+    >
+      {/* ── Left: circle + vertical line ── */}
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', flexShrink: 0, width: 64 }}>
+        {/* Circle */}
+        <motion.div
+          onClick={() => setActive(isActive ? null : s.id)}
+          whileTap={{ scale: 0.93 }}
+          animate={isActive
+            ? { scale: 1.08, boxShadow: `0 12px 32px ${s.glow}, 0 0 0 6px ${s.glow.replace(/[\d.]+\)$/, '0.10)')}` }
+            : { scale: 1, boxShadow: '0 4px 14px rgba(0,0,0,0.08)' }
+          }
+          transition={{ type: 'spring', stiffness: 300, damping: 24 }}
+          style={{
+            width: 56, height: 56,
+            borderRadius: '50%',
+            background: `radial-gradient(circle at 35% 30%, ${s.bgFrom}, ${s.bgTo})`,
+            border: isActive ? `2.5px solid ${s.color}` : '2px solid rgba(200,146,42,0.20)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            color: s.color,
+            cursor: 'pointer',
+            position: 'relative',
+            flexShrink: 0,
+          }}
+        >
+          {/* Icon float */}
+          <motion.div
+            animate={{ y: [0, -3, 0] }}
+            transition={{ duration: 2.8 + i * 0.3, repeat: Infinity, ease: 'easeInOut', delay: i * 0.4 }}
+          >
+            {s.icon}
+          </motion.div>
+
+          {/* Active pulse ring */}
+          {isActive && (
+            <motion.div
+              initial={{ scale: 0.85, opacity: 0.7 }}
+              animate={{ scale: 1.6, opacity: 0 }}
+              transition={{ duration: 1.1, repeat: Infinity }}
+              style={{ position: 'absolute', inset: 0, borderRadius: '50%', border: `2px solid ${s.color}`, pointerEvents: 'none' }}
+            />
+          )}
+        </motion.div>
+
+        {/* Vertical dashed line — shown on all except last */}
+        {!isLast && (
+          <motion.div
+            initial={{ scaleY: 0, opacity: 0 }}
+            animate={inView ? { scaleY: 1, opacity: 1 } : {}}
+            transition={{ delay: 0.3 + i * 0.1, duration: 0.4 }}
+            style={{
+              flex: 1,
+              width: 2,
+              minHeight: 32,
+              background: `linear-gradient(180deg, ${s.color}90, ${stages[i + 1]?.color ?? s.color}60)`,
+              borderRadius: '999px',
+              marginTop: 6,
+              transformOrigin: 'top',
+              /* dashed via repeating-linear-gradient */
+              backgroundImage: `repeating-linear-gradient(180deg, ${s.color}80 0px, ${s.color}80 6px, transparent 6px, transparent 12px)`,
+            }}
+          />
+        )}
+      </div>
+
+      {/* ── Right: label + detail card ── */}
+      <div style={{ flex: 1, paddingLeft: 16, paddingBottom: isLast ? 0 : 24, paddingTop: 4 }}>
+        {/* Header row — always visible */}
+        <div
+          onClick={() => setActive(isActive ? null : s.id)}
+          style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', marginBottom: 4 }}
+        >
+          {/* Step number */}
+          <span style={{
+            fontSize: '10px', fontWeight: 800, letterSpacing: '0.8px',
+            color: s.color, background: lightBg2,
+            padding: '2px 8px', borderRadius: '999px',
+            border: `1px solid ${lightBorder}`,
+            textTransform: 'uppercase' as const, flexShrink: 0,
+          }}>
+            {String(i + 1).padStart(2, '0')}
+          </span>
+          {/* Emoji */}
+          <span style={{ fontSize: '20px', lineHeight: 1 }}>{s.emoji}</span>
+          {/* Label */}
+          <motion.span
+            animate={{ color: isActive ? s.color : '#1c2e25' }}
+            transition={{ duration: 0.2 }}
+            style={{ fontSize: '15px', fontWeight: 800, lineHeight: 1.2, flex: 1 }}
+          >
+            {s.label}
+          </motion.span>
+          {/* Chevron */}
+          <motion.div
+            animate={{ rotate: isActive ? 180 : 0 }}
+            transition={{ duration: 0.28 }}
+            style={{ width: 24, height: 24, borderRadius: '50%', background: isActive ? s.color : 'rgba(0,0,0,0.07)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
+          >
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke={isActive ? 'white' : '#5a6b61'} strokeWidth="2.5" strokeLinecap="round">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </motion.div>
+        </div>
+
+        {/* Short desc — always visible */}
+        {!isActive && (
+          <p style={{ fontSize: '12.5px', color: '#7a8c82', lineHeight: 1.5, margin: '6px 0 0', paddingRight: 8 }}>
+            {s.desc}
+          </p>
+        )}
+
+        {/* Expanded detail */}
+        <AnimatePresence initial={false}>
+          {isActive && (
+            <motion.div
+              key="detail"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+              style={{ overflow: 'hidden' }}
+            >
+              <motion.div
+                initial={{ y: -8 }}
+                animate={{ y: 0 }}
+                transition={{ duration: 0.32 }}
+                style={{
+                  marginTop: 10,
+                  borderRadius: 16,
+                  padding: '16px',
+                  background: `linear-gradient(135deg, ${lightBg2} 0%, rgba(255,255,255,0.95) 60%)`,
+                  border: `1.5px solid ${lightBorder}`,
+                  boxShadow: `0 8px 28px ${s.glow.replace(/[\d.]+\)$/, '0.14)')}`,
+                }}
+              >
+                <p style={{ fontSize: '13px', color: '#4a5c52', lineHeight: 1.7, margin: '0 0 14px' }}>
+                  {s.detail}
+                </p>
+                <motion.a
+                  href="#contact"
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.97 }}
+                  style={{
+                    display: 'inline-flex', alignItems: 'center', gap: 6,
+                    background: s.color, color: 'white',
+                    fontSize: '12px', fontWeight: 700,
+                    padding: '9px 18px', borderRadius: '999px',
+                    textDecoration: 'none',
+                    boxShadow: `0 4px 14px ${s.glow.replace(/[\d.]+\)$/, '0.28)')}`,
+                  }}
+                >
+                  Get Covered Now
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round">
+                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                  </svg>
+                </motion.a>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </motion.div>
+  )
+}
 
 export default function LifeStages() {
   const ref    = useRef<HTMLDivElement>(null)
@@ -128,26 +309,6 @@ export default function LifeStages() {
       position: 'relative',
       overflow: 'hidden',
     }}>
-      <style>{`
-        @media (max-width: 900px) {
-          .life-stages-detail { padding: 24px 22px !important; }
-          .life-stages-detail-row { gap: 20px !important; }
-        }
-        @media (max-width: 640px) {
-          .life-stages-timeline-svg { display: none !important; }
-          .life-stages-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 12px !important; }
-          .life-stages-detail { padding: 20px 16px !important; margin-top: 24px !important; border-radius: 20px !important; }
-          .life-stages-emoji-badge { width: 60px !important; height: 60px !important; font-size: 26px !important; border-radius: 16px !important; }
-          .life-stages-title-text { font-size: 18px !important; }
-          .life-stages-detail-text { font-size: 12.5px !important; }
-          .life-stages-label { font-size: 13px !important; }
-          .life-stages-desc { font-size: 11px !important; }
-        }
-        @media (max-width: 480px) {
-          .life-stages-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; }
-          .life-stages-detail-progress { display: none !important; }
-        }
-      `}</style>
 
       {/* dot grid */}
       <div style={{ position:'absolute',inset:0,backgroundImage:'radial-gradient(circle,rgba(15,61,46,0.035) 1px,transparent 1px)',backgroundSize:'28px 28px',pointerEvents:'none' }}/>
@@ -200,378 +361,383 @@ export default function LifeStages() {
               </motion.svg>
             </span>
           </h2>
-
-
         </motion.div>
 
-        {/* ── Timeline wrapper ── */}
-        <div style={{ position:'relative' }}>
+        {/* ═══════════════════════════════════
+            DESKTOP: horizontal circles + SVG line
+            MOBILE:  vertical stepper (one by one)
+        ════════════════════════════════════ */}
 
-          {/* ══ SVG connecting line — hidden on mobile via CSS class ══ */}
-          <svg
-            className="life-stages-timeline-svg"
-            viewBox="0 0 600 88"
-            preserveAspectRatio="none"
-            style={{
-              position:'absolute',
-              top:0, left:0, width:'100%', height:`${CIRCLE_D}px`,
-              pointerEvents:'none', zIndex:0, overflow:'visible',
-            }}
-          >
-            <defs>
-              <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%"   stopColor="#c8922a" stopOpacity="0.9"/>
-                <stop offset="50%"  stopColor="#e8b84b" stopOpacity="1"/>
-                <stop offset="100%" stopColor="#c8922a" stopOpacity="0.9"/>
-              </linearGradient>
-              <filter id="lineglow">
-                <feGaussianBlur stdDeviation="2" result="blur"/>
-                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-              </filter>
-            </defs>
+        {/* ── DESKTOP Layout ── */}
+        <div className="life-stages-desktop-view">
+          <div style={{ position:'relative' }}>
 
-            {/* 5 segments between 6 circles
-                col centres (out of 600): 50, 150, 250, 350, 450, 550
-                circle radius = 44  →  right edge of col i = centre_i + 44
-                                        left  edge of col i+1 = centre_i+1 - 44       */}
-            {[0,1,2,3,4].map(i => {
-              const x1 = (i + 0.5) * 100 + 34     // right edge of circle i
-              const x2 = (i + 1.5) * 100 - 34     // left  edge of circle i+1
-              const y  = HALF
-              return (
-                <motion.line
-                  key={i}
-                  x1={x1} y1={y} x2={x2} y2={y}
-                  stroke="url(#lineGrad)"
-                  strokeWidth="2.5"
-                  strokeDasharray="6 8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
+            {/* SVG connecting line */}
+            <svg
+              viewBox="0 0 600 88"
+              preserveAspectRatio="none"
+              style={{
+                position:'absolute',
+                top:0, left:0, width:'100%', height:`${CIRCLE_D}px`,
+                pointerEvents:'none', zIndex:0, overflow:'visible',
+              }}
+            >
+              <defs>
+                <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%"   stopColor="#c8922a" stopOpacity="0.9"/>
+                  <stop offset="50%"  stopColor="#e8b84b" stopOpacity="1"/>
+                  <stop offset="100%" stopColor="#c8922a" stopOpacity="0.9"/>
+                </linearGradient>
+                <filter id="lineglow">
+                  <feGaussianBlur stdDeviation="2" result="blur"/>
+                  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
+
+              {[0,1,2,3,4].map(i => {
+                const x1 = (i + 0.5) * 100 + 34
+                const x2 = (i + 1.5) * 100 - 34
+                const y  = HALF
+                return (
+                  <motion.line
+                    key={i}
+                    x1={x1} y1={y} x2={x2} y2={y}
+                    stroke="url(#lineGrad)"
+                    strokeWidth="2.5"
+                    strokeDasharray="6 8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    filter="url(#lineglow)"
+                    initial={{ pathLength:0, opacity:0 }}
+                    animate={inView ? { pathLength:1, opacity:1 } : {}}
+                    transition={{ delay:0.5 + i*0.12, duration:0.5, ease:'easeOut' }}
+                  />
+                )
+              })}
+
+              {inView && (
+                <motion.circle
+                  r="5" fill="#e8b84b"
                   filter="url(#lineglow)"
-                  initial={{ pathLength:0, opacity:0 }}
-                  animate={inView ? { pathLength:1, opacity:1 } : {}}
-                  transition={{ delay:0.5 + i*0.12, duration:0.5, ease:'easeOut' }}
-                />
-              )
-            })}
-
-            {/* travelling spark dot on the full line */}
-            {inView && (
-              <motion.circle
-                r="5" fill="#e8b84b"
-                filter="url(#lineglow)"
-                initial={{ cx: 50 + 34, cy: HALF, opacity:0 }}
-                animate={{
-                  cx: [50+34, 150-34, 150+34, 250-34, 250+34, 350-34, 350+34, 450-34, 450+34, 550-34],
-                  cy: HALF,
-                  opacity:[0,1,1,1,1,1,1,1,1,0],
-                }}
-                transition={{ delay:1.2, duration:2.4, ease:'easeInOut', repeat:Infinity, repeatDelay:3 }}
-              />
-            )}
-          </svg>
-
-          {/* ── Stage cards ── */}
-          <div className="life-stages-grid" style={{
-            display:'grid', gridTemplateColumns:'repeat(6,1fr)',
-            gap:'0', position:'relative', zIndex:1,
-          }}>
-            {stages.map((s, i) => (
-              <motion.div
-                key={s.id}
-                initial={{ opacity:0, y:44, scale:0.85 }}
-                animate={inView ? { opacity:1, y:0, scale:1 } : {}}
-                transition={{ delay:0.28 + i*0.10, duration:0.6, ease:[0.22,1,0.36,1] }}
-                onClick={() => setActive(active === s.id ? null : s.id)}
-                style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:'14px', cursor:'pointer' }}
-              >
-
-                {/* ── Circle icon ── */}
-                <motion.div
-                  whileHover={{ scale:1.13, y:-6 }}
-                  whileTap={{ scale:0.95 }}
-                  animate={active === s.id
-                    ? { scale:1.10, y:-8, boxShadow:`0 16px 40px ${s.glow}, 0 0 0 8px ${s.glow.replace(/[\d.]+\)$/,'0.12)')}` }
-                    : { scale:1,    y:0,  boxShadow:`0 4px 16px rgba(0,0,0,0.07)` }
-                  }
-                  transition={{ type:'spring', stiffness:280, damping:22 }}
-                  style={{
-                    width: CIRCLE_D, height: CIRCLE_D,
-                    borderRadius:'50%',
-                    background:`radial-gradient(circle at 35% 30%, ${s.bgFrom}, ${s.bgTo})`,
-                    border: active === s.id
-                      ? `2.5px solid ${s.color}`
-                      : '2px solid rgba(200,146,42,0.18)',
-                    display:'flex', alignItems:'center', justifyContent:'center',
-                    color: s.color,
-                    position:'relative',
+                  initial={{ cx: 50 + 34, cy: HALF, opacity:0 }}
+                  animate={{
+                    cx: [50+34, 150-34, 150+34, 250-34, 250+34, 350-34, 350+34, 450-34, 450+34, 550-34],
+                    cy: HALF,
+                    opacity:[0,1,1,1,1,1,1,1,1,0],
                   }}
-                >
-                  {/* icon with float animation */}
-                  <motion.div
-                    animate={{ y:[0,-4,0] }}
-                    transition={{ duration:2.8 + i*0.3, repeat:Infinity, ease:'easeInOut', delay:i*0.4 }}
-                  >
-                    {s.icon}
-                  </motion.div>
+                  transition={{ delay:1.2, duration:2.4, ease:'easeInOut', repeat:Infinity, repeatDelay:3 }}
+                />
+              )}
+            </svg>
 
-                  {/* pulse ring */}
-                  {active === s.id && (
+            {/* Stage circles grid */}
+            <div style={{
+              display:'grid', gridTemplateColumns:'repeat(6,1fr)',
+              gap:'0', position:'relative', zIndex:1,
+            }}>
+              {stages.map((s, i) => (
+                <motion.div
+                  key={s.id}
+                  initial={{ opacity:0, y:44, scale:0.85 }}
+                  animate={inView ? { opacity:1, y:0, scale:1 } : {}}
+                  transition={{ delay:0.28 + i*0.10, duration:0.6, ease:[0.22,1,0.36,1] }}
+                  onClick={() => setActive(active === s.id ? null : s.id)}
+                  style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:'14px', cursor:'pointer' }}
+                >
+                  <motion.div
+                    whileHover={{ scale:1.13, y:-6 }}
+                    whileTap={{ scale:0.95 }}
+                    animate={active === s.id
+                      ? { scale:1.10, y:-8, boxShadow:`0 16px 40px ${s.glow}, 0 0 0 8px ${s.glow.replace(/[\d.]+\)$/,'0.12)')}` }
+                      : { scale:1,    y:0,  boxShadow:`0 4px 16px rgba(0,0,0,0.07)` }
+                    }
+                    transition={{ type:'spring', stiffness:280, damping:22 }}
+                    style={{
+                      width: CIRCLE_D, height: CIRCLE_D,
+                      borderRadius:'50%',
+                      background:`radial-gradient(circle at 35% 30%, ${s.bgFrom}, ${s.bgTo})`,
+                      border: active === s.id
+                        ? `2.5px solid ${s.color}`
+                        : '2px solid rgba(200,146,42,0.18)',
+                      display:'flex', alignItems:'center', justifyContent:'center',
+                      color: s.color,
+                      position:'relative',
+                    }}
+                  >
                     <motion.div
-                      initial={{ scale:0.85, opacity:0.7 }}
-                      animate={{ scale:1.55, opacity:0 }}
-                      transition={{ duration:1.1, repeat:Infinity }}
+                      animate={{ y:[0,-4,0] }}
+                      transition={{ duration:2.8 + i*0.3, repeat:Infinity, ease:'easeInOut', delay:i*0.4 }}
+                    >
+                      {s.icon}
+                    </motion.div>
+
+                    {active === s.id && (
+                      <motion.div
+                        initial={{ scale:0.85, opacity:0.7 }}
+                        animate={{ scale:1.55, opacity:0 }}
+                        transition={{ duration:1.1, repeat:Infinity }}
+                        style={{
+                          position:'absolute', inset:0, borderRadius:'50%',
+                          border:`2px solid ${s.color}`,
+                          pointerEvents:'none',
+                        }}
+                      />
+                    )}
+
+                    <motion.div
+                      initial={{ x:'-100%', opacity:0 }}
+                      whileHover={{ x:'150%', opacity:0.25 }}
+                      transition={{ duration:0.5 }}
                       style={{
                         position:'absolute', inset:0, borderRadius:'50%',
-                        border:`2px solid ${s.color}`,
+                        background:'linear-gradient(105deg,transparent 30%,white 50%,transparent 70%)',
                         pointerEvents:'none',
                       }}
                     />
-                  )}
-
-                  {/* shimmer sweep on hover */}
-                  <motion.div
-                    initial={{ x:'-100%', opacity:0 }}
-                    whileHover={{ x:'150%', opacity:0.25 }}
-                    transition={{ duration:0.5 }}
-                    style={{
-                      position:'absolute', inset:0, borderRadius:'50%',
-                      background:'linear-gradient(105deg,transparent 30%,white 50%,transparent 70%)',
-                      pointerEvents:'none',
-                    }}
-                  />
-                </motion.div>
-
-                {/* ── Label + desc ── */}
-                <motion.div
-                  initial={{ opacity:0 }}
-                  animate={inView ? { opacity:1 } : {}}
-                  transition={{ delay:0.5 + i*0.10 }}
-                  style={{ textAlign:'center' }}
-                >
-                  <motion.div
-                    animate={{ color: active === s.id ? s.color : '#1c2e25' }}
-                    transition={{ duration:0.25 }}
-                    className="life-stages-label"
-                    style={{ fontSize:'14px', fontWeight:800, lineHeight:1.2, marginBottom:'5px' }}
-                  >
-                    {s.label}
                   </motion.div>
-                  <div className="life-stages-desc" style={{ fontSize:'12px', color:'#7a8c82', lineHeight:1.5, maxWidth:'100px', margin:'0 auto' }}>
-                    {s.desc}
-                  </div>
-                </motion.div>
 
-              </motion.div>
-            ))}
-          </div>
-
-          {/* ── Detail card ── */}
-          <AnimatePresence mode="wait">
-            {active !== null && (() => {
-              const s = stages[active]
-              /* light pastel derived from stage color */
-              const lightBg  = s.bgFrom.replace(/[\d.]+\)$/, '0.07)')
-              const lightBg2 = s.bgFrom.replace(/[\d.]+\)$/, '0.13)')
-              const lightBorder = s.bgFrom.replace(/[\d.]+\)$/, '0.25)')
-
-              /* floating particle positions */
-              const particles = [
-                { x:'8%',  y:'20%', size:60,  delay:0    },
-                { x:'85%', y:'15%', size:80,  delay:0.15 },
-                { x:'70%', y:'70%', size:50,  delay:0.08 },
-                { x:'20%', y:'75%', size:40,  delay:0.22 },
-                { x:'50%', y:'8%',  size:35,  delay:0.18 },
-              ]
-
-              return (
-                <motion.div
-                  key={active}
-                  className="life-stages-detail"
-                  initial={{ opacity:0, y:28, scale:0.95 }}
-                  animate={{ opacity:1, y:0,  scale:1    }}
-                  exit={{    opacity:0, y:16, scale:0.96  }}
-                  transition={{ duration:0.45, ease:[0.22,1,0.36,1] }}
-                  style={{
-                    marginTop:'36px',
-                    borderRadius:'28px',
-                    padding:'36px 40px',
-                    position:'relative', overflow:'hidden',
-                    /* glassmorphism light */
-                    background:`linear-gradient(135deg, ${lightBg2} 0%, rgba(255,255,255,0.92) 50%, ${lightBg} 100%)`,
-                    backdropFilter:'blur(16px)',
-                    border:`1.5px solid ${lightBorder}`,
-                    boxShadow:`0 20px 60px ${s.glow.replace(/[\d.]+\)$/,'0.18)')}, 0 4px 20px rgba(0,0,0,0.04)`,
-                  }}
-                >
-
-                  {/* ── floating blurred circles ── */}
-                  {particles.map((p, pi) => (
+                  <motion.div
+                    initial={{ opacity:0 }}
+                    animate={inView ? { opacity:1 } : {}}
+                    transition={{ delay:0.5 + i*0.10 }}
+                    style={{ textAlign:'center' }}
+                  >
                     <motion.div
-                      key={pi}
-                      initial={{ scale:0, opacity:0 }}
-                      animate={{ scale:[0.8,1.1,0.9,1], opacity:[0,0.6,0.5,0.55] }}
-                      transition={{ delay:p.delay, duration:1.2, ease:'easeOut' }}
+                      animate={{ color: active === s.id ? s.color : '#1c2e25' }}
+                      transition={{ duration:0.25 }}
+                      style={{ fontSize:'14px', fontWeight:800, lineHeight:1.2, marginBottom:'5px' }}
+                    >
+                      {s.label}
+                    </motion.div>
+                    <div style={{ fontSize:'12px', color:'#7a8c82', lineHeight:1.5, maxWidth:'100px', margin:'0 auto' }}>
+                      {s.desc}
+                    </div>
+                  </motion.div>
+                </motion.div>
+              ))}
+            </div>
+
+            {/* Detail card — desktop only */}
+            <AnimatePresence mode="wait">
+              {active !== null && (() => {
+                const s = stages[active]
+                const lightBg  = s.bgFrom.replace(/[\d.]+\)$/, '0.07)')
+                const lightBg2 = s.bgFrom.replace(/[\d.]+\)$/, '0.13)')
+                const lightBorder = s.bgFrom.replace(/[\d.]+\)$/, '0.25)')
+                const particles = [
+                  { x:'8%',  y:'20%', size:60,  delay:0    },
+                  { x:'85%', y:'15%', size:80,  delay:0.15 },
+                  { x:'70%', y:'70%', size:50,  delay:0.08 },
+                  { x:'20%', y:'75%', size:40,  delay:0.22 },
+                  { x:'50%', y:'8%',  size:35,  delay:0.18 },
+                ]
+                return (
+                  <motion.div
+                    key={active}
+                    className="life-stages-detail"
+                    initial={{ opacity:0, y:28, scale:0.95 }}
+                    animate={{ opacity:1, y:0,  scale:1    }}
+                    exit={{    opacity:0, y:16, scale:0.96  }}
+                    transition={{ duration:0.45, ease:[0.22,1,0.36,1] }}
+                    style={{
+                      marginTop:'36px',
+                      borderRadius:'28px',
+                      padding:'36px 40px',
+                      position:'relative', overflow:'hidden',
+                      background:`linear-gradient(135deg, ${lightBg2} 0%, rgba(255,255,255,0.92) 50%, ${lightBg} 100%)`,
+                      backdropFilter:'blur(16px)',
+                      border:`1.5px solid ${lightBorder}`,
+                      boxShadow:`0 20px 60px ${s.glow.replace(/[\d.]+\)$/,'0.18)')}, 0 4px 20px rgba(0,0,0,0.04)`,
+                    }}
+                  >
+                    {particles.map((p, pi) => (
+                      <motion.div
+                        key={pi}
+                        initial={{ scale:0, opacity:0 }}
+                        animate={{ scale:[0.8,1.1,0.9,1], opacity:[0,0.6,0.5,0.55] }}
+                        transition={{ delay:p.delay, duration:1.2, ease:'easeOut' }}
+                        style={{
+                          position:'absolute',
+                          left:p.x, top:p.y,
+                          width:p.size, height:p.size,
+                          borderRadius:'50%',
+                          background:`radial-gradient(circle, ${s.bgFrom.replace(/[\d.]+\)$/,'0.55)')}, transparent)`,
+                          filter:'blur(18px)',
+                          pointerEvents:'none',
+                          zIndex:0,
+                        }}
+                      />
+                    ))}
+
+                    <motion.div
+                      initial={{ x:'-110%', opacity:0 }}
+                      animate={{ x:'110%', opacity:[0, 0.18, 0] }}
+                      transition={{ delay:0.2, duration:0.9, ease:'easeInOut' }}
                       style={{
-                        position:'absolute',
-                        left:p.x, top:p.y,
-                        width:p.size, height:p.size,
-                        borderRadius:'50%',
-                        background:`radial-gradient(circle, ${s.bgFrom.replace(/[\d.]+\)$/,'0.55)')}, transparent)`,
-                        filter:'blur(18px)',
-                        pointerEvents:'none',
-                        zIndex:0,
+                        position:'absolute', top:0, left:0, right:0, bottom:0,
+                        background:`linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.55) 50%, transparent 70%)`,
+                        pointerEvents:'none', zIndex:1,
                       }}
                     />
-                  ))}
 
-                  {/* ── top shimmer sweep ── */}
-                  <motion.div
-                    initial={{ x:'-110%', opacity:0 }}
-                    animate={{ x:'110%', opacity:[0, 0.18, 0] }}
-                    transition={{ delay:0.2, duration:0.9, ease:'easeInOut' }}
-                    style={{
-                      position:'absolute', top:0, left:0, right:0, bottom:0,
-                      background:`linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.55) 50%, transparent 70%)`,
-                      pointerEvents:'none', zIndex:1,
-                    }}
-                  />
-
-                  {/* ── content row ── */}
-                  <div className="life-stages-detail-row" style={{ position:'relative', zIndex:2, display:'flex', alignItems:'center', gap:'28px' }}>
-
-                    {/* big emoji badge */}
-                    <motion.div
-                      initial={{ scale:0, rotate:-20, opacity:0 }}
-                      animate={{ scale:1,  rotate:0,  opacity:1  }}
-                      transition={{ delay:0.1, type:'spring', stiffness:260, damping:16 }}
-                      whileHover={{ rotate:[0,8,-8,0], scale:1.08 }}
-                      style={{
-                        width:80, height:80, borderRadius:'24px', flexShrink:0,
-                        background:`linear-gradient(135deg, ${s.bgFrom.replace(/[\d.]+\)$/,'0.35)')}, ${s.bgTo.replace(/[\d.]+\)$/,'0.12)')})`,
-                        display:'flex', alignItems:'center', justifyContent:'center',
-                        fontSize:'36px',
-                        border:`1.5px solid ${lightBorder}`,
-                        boxShadow:`0 8px 24px ${s.glow.replace(/[\d.]+\)$/,'0.20)')}`,
-                      }}
-                    >
-                      {s.emoji}
-                    </motion.div>
-
-                    {/* text */}
-                    <div style={{ flex:1 }}>
-                      {/* stage number badge */}
+                    <div className="life-stages-detail-row" style={{ position:'relative', zIndex:2, display:'flex', alignItems:'center', gap:'28px' }}>
                       <motion.div
-                        initial={{ opacity:0, x:-16 }}
-                        animate={{ opacity:1, x:0 }}
-                        transition={{ delay:0.12 }}
-                        style={{ display:'flex', alignItems:'center', gap:'8px', marginBottom:'8px' }}
+                        initial={{ scale:0, rotate:-20, opacity:0 }}
+                        animate={{ scale:1,  rotate:0,  opacity:1  }}
+                        transition={{ delay:0.1, type:'spring', stiffness:260, damping:16 }}
+                        whileHover={{ rotate:[0,8,-8,0], scale:1.08 }}
+                        style={{
+                          width:80, height:80, borderRadius:'24px', flexShrink:0,
+                          background:`linear-gradient(135deg, ${s.bgFrom.replace(/[\d.]+\)$/,'0.35)')}, ${s.bgTo.replace(/[\d.]+\)$/,'0.12)')})`,
+                          display:'flex', alignItems:'center', justifyContent:'center',
+                          fontSize:'36px',
+                          border:`1.5px solid ${lightBorder}`,
+                          boxShadow:`0 8px 24px ${s.glow.replace(/[\d.]+\)$/,'0.20)')}`,
+                        }}
                       >
-                        <span style={{
-                          fontSize:'10px', fontWeight:800, letterSpacing:'1px',
-                          textTransform:'uppercase' as const,
-                          color:s.color, background:lightBg2,
-                          padding:'3px 10px', borderRadius:'999px',
-                          border:`1px solid ${lightBorder}`,
-                        }}>
-                          Stage {active + 1} of {stages.length}
-                        </span>
+                        {s.emoji}
                       </motion.div>
 
-                      {/* title */}
-                      <motion.div
-                        initial={{ opacity:0, x:-16 }}
-                        animate={{ opacity:1, x:0 }}
-                        transition={{ delay:0.18 }}
-                        style={{ fontSize:'22px', fontWeight:900, color:s.color, marginBottom:'8px', lineHeight:1.15 }}
-                      >
-                        {s.label}
-                      </motion.div>
-
-                      {/* detail text — word by word reveal */}
-                      <motion.div
-                        initial={{ opacity:0, y:8 }}
-                        animate={{ opacity:1, y:0 }}
-                        transition={{ delay:0.26, duration:0.45 }}
-                        style={{ fontSize:'13.5px', color:'#4a5c52', lineHeight:1.7, maxWidth:'520px' }}
-                      >
-                        {s.detail}
-                      </motion.div>
-
-                      {/* action row */}
-                      <motion.div
-                        initial={{ opacity:0, y:10 }}
-                        animate={{ opacity:1, y:0 }}
-                        transition={{ delay:0.34 }}
-                        style={{ display:'flex', alignItems:'center', gap:'12px', marginTop:'18px' }}
-                      >
-                        <motion.a
-                          href="#contact"
-                          whileHover={{ scale:1.04, y:-2, boxShadow:`0 10px 28px ${s.glow}` }}
-                          whileTap={{ scale:0.97 }}
-                          style={{
-                            display:'inline-flex', alignItems:'center', gap:'7px',
-                            background:s.color, color:'white',
-                            fontSize:'12.5px', fontWeight:700,
-                            padding:'10px 20px', borderRadius:'999px',
-                            textDecoration:'none',
-                            boxShadow:`0 4px 16px ${s.glow.replace(/[\d.]+\)$/,'0.30)')}`,
-                          }}
+                      <div style={{ flex:1 }}>
+                        <motion.div
+                          initial={{ opacity:0, x:-16 }}
+                          animate={{ opacity:1, x:0 }}
+                          transition={{ delay:0.12 }}
+                          style={{ display:'flex', alignItems:'center', gap:'8px', marginBottom:'8px' }}
                         >
-                          Get Covered Now
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round">
-                            <path d="M5 12h14M12 5l7 7-7 7"/>
-                          </svg>
-                        </motion.a>
+                          <span style={{
+                            fontSize:'10px', fontWeight:800, letterSpacing:'1px',
+                            textTransform:'uppercase' as const,
+                            color:s.color, background:lightBg2,
+                            padding:'3px 10px', borderRadius:'999px',
+                            border:`1px solid ${lightBorder}`,
+                          }}>
+                            Stage {active + 1} of {stages.length}
+                          </span>
+                        </motion.div>
 
-                        <motion.button
-                          whileHover={{ scale:1.04, color:s.color }}
-                          onClick={e => { e.stopPropagation(); setActive(null) }}
-                          style={{
-                            background:'transparent', border:`1px solid ${lightBorder}`,
-                            color:'#7a8c82', fontSize:'12px', fontWeight:600,
-                            padding:'10px 18px', borderRadius:'999px', cursor:'pointer',
-                            display:'flex', alignItems:'center', gap:'6px',
-                          }}
+                        <motion.div
+                          initial={{ opacity:0, x:-16 }}
+                          animate={{ opacity:1, x:0 }}
+                          transition={{ delay:0.18 }}
+                          style={{ fontSize:'22px', fontWeight:900, color:s.color, marginBottom:'8px', lineHeight:1.15 }}
                         >
-                          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                          </svg>
-                          Close
-                        </motion.button>
+                          {s.label}
+                        </motion.div>
+
+                        <motion.div
+                          initial={{ opacity:0, y:8 }}
+                          animate={{ opacity:1, y:0 }}
+                          transition={{ delay:0.26, duration:0.45 }}
+                          style={{ fontSize:'13.5px', color:'#4a5c52', lineHeight:1.7, maxWidth:'520px' }}
+                        >
+                          {s.detail}
+                        </motion.div>
+
+                        <motion.div
+                          initial={{ opacity:0, y:10 }}
+                          animate={{ opacity:1, y:0 }}
+                          transition={{ delay:0.34 }}
+                          style={{ display:'flex', alignItems:'center', gap:'12px', marginTop:'18px' }}
+                        >
+                          <motion.a
+                            href="#contact"
+                            whileHover={{ scale:1.04, y:-2, boxShadow:`0 10px 28px ${s.glow}` }}
+                            whileTap={{ scale:0.97 }}
+                            style={{
+                              display:'inline-flex', alignItems:'center', gap:'7px',
+                              background:s.color, color:'white',
+                              fontSize:'12.5px', fontWeight:700,
+                              padding:'10px 20px', borderRadius:'999px',
+                              textDecoration:'none',
+                              boxShadow:`0 4px 16px ${s.glow.replace(/[\d.]+\)$/,'0.30)')}`,
+                            }}
+                          >
+                            Get Covered Now
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round">
+                              <path d="M5 12h14M12 5l7 7-7 7"/>
+                            </svg>
+                          </motion.a>
+
+                          <motion.button
+                            whileHover={{ scale:1.04, color:s.color }}
+                            onClick={e => { e.stopPropagation(); setActive(null) }}
+                            style={{
+                              background:'transparent', border:`1px solid ${lightBorder}`,
+                              color:'#7a8c82', fontSize:'12px', fontWeight:600,
+                              padding:'10px 18px', borderRadius:'999px', cursor:'pointer',
+                              display:'flex', alignItems:'center', gap:'6px',
+                            }}
+                          >
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                            </svg>
+                            Close
+                          </motion.button>
+                        </motion.div>
+                      </div>
+
+                      <motion.div
+                        className="life-stages-detail-progress"
+                        initial={{ opacity:0, x:16 }}
+                        animate={{ opacity:1, x:0 }}
+                        transition={{ delay:0.2 }}
+                        style={{ display:'flex', flexDirection:'column', gap:'8px', alignItems:'center', flexShrink:0 }}
+                      >
+                        {stages.map((_, di) => (
+                          <motion.div
+                            key={di}
+                            onClick={e => { e.stopPropagation(); setActive(di) }}
+                            animate={{
+                              width:  di === active ? 28 : 8,
+                              background: di === active ? s.color : 'rgba(0,0,0,0.12)',
+                            }}
+                            transition={{ duration:0.3 }}
+                            style={{ height:8, borderRadius:'999px', cursor:'pointer' }}
+                          />
+                        ))}
                       </motion.div>
                     </div>
-
-                    {/* right — progress dots */}
-                    <motion.div
-                      className="life-stages-detail-progress"
-                      initial={{ opacity:0, x:16 }}
-                      animate={{ opacity:1, x:0 }}
-                      transition={{ delay:0.2 }}
-                      style={{ display:'flex', flexDirection:'column', gap:'8px', alignItems:'center', flexShrink:0 }}
-                    >
-                      {stages.map((_, di) => (
-                        <motion.div
-                          key={di}
-                          onClick={e => { e.stopPropagation(); setActive(di) }}
-                          animate={{
-                            width:  di === active ? 28 : 8,
-                            background: di === active ? s.color : 'rgba(0,0,0,0.12)',
-                          }}
-                          transition={{ duration:0.3 }}
-                          style={{ height:8, borderRadius:'999px', cursor:'pointer' }}
-                        />
-                      ))}
-                    </motion.div>
-
-                  </div>
-                </motion.div>
-              )
-            })()}
-          </AnimatePresence>
-
+                  </motion.div>
+                )
+              })()}
+            </AnimatePresence>
+          </div>
         </div>
+
+        {/* ── MOBILE vertical stepper ── */}
+        <div className="life-stages-mobile-view" style={{ display: 'flex', flexDirection: 'column' }}>
+          {stages.map((s, i) => (
+            <MobileStageCard
+              key={s.id}
+              s={s}
+              i={i}
+              active={active}
+              setActive={setActive}
+              inView={inView}
+            />
+          ))}
+        </div>
+
       </div>
+
+      {/* ── Responsive show/hide ── */}
+      <style>{`
+        .life-stages-desktop-view { display: block; }
+        .life-stages-mobile-view  { display: none;  }
+
+        @media (max-width: 768px) {
+          .life-stages-desktop-view { display: none;  }
+          .life-stages-mobile-view  { display: flex; flex-direction: column; }
+        }
+
+        @media (max-width: 900px) {
+          .life-stages-detail { padding: 24px 22px !important; }
+          .life-stages-detail-row { gap: 20px !important; }
+          .life-stages-detail-progress { display: none !important; }
+        }
+      `}</style>
+
     </section>
   )
 }
