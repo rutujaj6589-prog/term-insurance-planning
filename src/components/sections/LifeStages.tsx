@@ -721,12 +721,12 @@ export default function LifeStages() {
 
       {/* ── Responsive show/hide ── */}
       <style>{`
-        .life-stages-desktop-view { display: block; }
-        .life-stages-mobile-view  { display: none;  }
+        .life-stages-desktop-view { display: block !important; }
+        .life-stages-mobile-view  { display: none !important;  }
 
         @media (max-width: 768px) {
-          .life-stages-desktop-view { display: none;  }
-          .life-stages-mobile-view  { display: flex; flex-direction: column; }
+          .life-stages-desktop-view { display: none !important;  }
+          .life-stages-mobile-view  { display: flex !important; flex-direction: column !important; }
         }
 
         @media (max-width: 900px) {
