@@ -130,15 +130,31 @@ const Hero = () => {
     <>
       <style>{`
         html, body { overflow: auto; height: auto; }
-        .hero-visual .hero-float-grid {
-          display: none;
+
+        /* ── Desktop float badges ── */
+        .hero-visual .hero-float-grid { display: none; }
+        .hero-visual .hero-float-desktop { display: block; }
+
+        /* ── Trust bar: inline on desktop, wrapped on mobile ── */
+        .hero-trust-bar {
+          width: 92%;
+          max-width: 1200px;
+          background: white;
+          border-radius: 20px;
+          padding: 14px 28px;
+          box-shadow: 0 12px 40px rgba(0,0,0,0.07);
+          border: 1px solid rgba(0,0,0,0.05);
+          margin: 24px auto 0;
         }
-        .hero-visual .hero-float-desktop {
-          display: block;
-        }
+
+        /* ── Tablet breakpoint ── */
         @media (max-width: 1024px) {
           .hero-grid { grid-template-columns: 1fr !important; gap: 32px !important; }
-          .hero-grid > div:first-child { padding-right: 0 !important; }
+          .hero-grid > div:first-child { padding-right: 0 !important; text-align: center; }
+          .hero-left-content { align-items: center !important; }
+          .hero-trust-badge { margin-left: auto; margin-right: auto; }
+          .hero-cta-buttons { justify-content: center !important; }
+          .hero-avatar-row { justify-content: center !important; }
           .hero-visual {
             display: flex !important;
             flex-direction: column !important;
@@ -157,28 +173,24 @@ const Hero = () => {
           }
           .hero-image-container {
             position: relative !important;
-            width: min(92vw, 420px) !important;
-            max-width: 420px !important;
+            width: min(92vw, 380px) !important;
+            max-width: 380px !important;
             height: auto !important;
-            left: 50% !important;
+            left: 0 !important;
             top: 0 !important;
-            transform: translateX(-50%) !important;
+            transform: none !important;
           }
           .hero-image-container img { height: auto !important; }
           .hero-visual .hero-float-grid {
             display: grid !important;
             grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-            gap: 14px !important;
-            width: min(92vw, 760px) !important;
-            max-width: 760px !important;
+            gap: 12px !important;
+            width: min(92vw, 640px) !important;
+            max-width: 640px !important;
             margin: 20px auto 0 !important;
           }
-          .hero-visual .hero-float-desktop {
-            display: none !important;
-          }
-          .hero-visual .hero-bg-shape {
-            display: none !important;
-          }
+          .hero-visual .hero-float-desktop { display: none !important; }
+          .hero-visual .hero-bg-shape { display: none !important; }
           .hero-visual .hero-float-grid .hero-float-card {
             position: static !important;
             width: 100% !important;
@@ -192,18 +204,62 @@ const Hero = () => {
           .hero-visual .hero-float-grid .hero-float-card > div {
             white-space: normal !important;
           }
+          /* Trust bar on tablet becomes a 2x2 grid */
+          .hero-trust-bar-inner {
+            flex-wrap: wrap !important;
+            gap: 12px !important;
+          }
+          .hero-trust-item {
+            min-width: calc(50% - 12px);
+            border-right: none !important;
+            padding-right: 0 !important;
+          }
         }
+
+        /* ── Mobile breakpoint ── */
         @media (max-width: 640px) {
-          .hero-grid { gap: 24px !important; }
+          .hero-grid { gap: 20px !important; }
+          .hero-section-wrapper { padding-top: 72px !important; min-height: auto !important; }
+          .hero-content-flex { padding: 24px 0 16px !important; }
+          .hero-h1 { font-size: clamp(26px, 7vw, 40px) !important; }
+          .hero-sub { font-size: 13px !important; }
+          .hero-cta-buttons { gap: 10px !important; }
+          .hero-cta-primary, .hero-cta-secondary { padding: 12px 20px !important; font-size: 13px !important; }
+          .hero-image-container {
+            width: min(88vw, 300px) !important;
+            max-width: 300px !important;
+          }
+          .hero-float-grid { gap: 10px !important; }
+          .hero-trust-bar { padding: 16px !important; border-radius: 16px !important; }
+          .hero-trust-bar-inner {
+            flex-direction: column !important;
+            gap: 12px !important;
+          }
+          .hero-trust-item {
+            border-right: none !important;
+            border-bottom: 1px solid #eaece9 !important;
+            padding-bottom: 12px !important;
+            padding-right: 0 !important;
+            padding-left: 0 !important;
+            flex: none !important;
+            width: 100% !important;
+          }
+          .hero-trust-item:last-child { border-bottom: none !important; padding-bottom: 0 !important; }
+          .hero-trust-item-expert { display: none !important; }
+        }
+
+        @media (max-width: 375px) {
+          .hero-cta-buttons { flex-direction: column !important; align-items: stretch !important; }
+          .hero-cta-primary, .hero-cta-secondary { width: 100% !important; justify-content: center !important; }
         }
       `}</style>
 
       {/*
         ══════════════════════════════════════════
-          FULL PAGE WRAPPER — everything in 100vh
+          FULL PAGE WRAPPER
         ══════════════════════════════════════════
       */}
-      <div id="home" style={{
+      <div id="home" className="hero-section-wrapper" style={{
         minHeight: 'calc(100vh - 72px)',
         display: 'flex',
         flexDirection: 'column',
@@ -212,13 +268,14 @@ const Hero = () => {
         position: 'relative',
       }}>
 
-        {/* ── HERO CONTENT (flex: 1 to fill space) ── */}
-        <div style={{
+        {/* ── HERO CONTENT ── */}
+        <div className="hero-content-flex" style={{
           flex: 1,
           display: 'flex',
           alignItems: 'center',
           overflow: 'hidden',
           position: 'relative',
+          padding: '32px 0',
         }}>
           <div className="container" style={{ width: '100%' }}>
             <div className="hero-grid" style={{
@@ -229,16 +286,18 @@ const Hero = () => {
             }}>
 
               {/* ══════════ LEFT COLUMN ══════════ */}
-              <div style={{ paddingRight: '24px' }}>
+              <div className="hero-left-content" style={{ paddingRight: '24px', display: 'flex', flexDirection: 'column' }}>
 
                 {/* Trust badge */}
                 <motion.div
+                  className="hero-trust-badge"
                   initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.45 }}
                   style={{
                     display: 'inline-flex', alignItems: 'center', gap: '7px',
                     background: 'rgba(15,61,46,0.08)', border: '1px solid rgba(15,61,46,0.15)',
-                    borderRadius: '999px', padding: '5px 14px', margin: '12px 0 18px',
+                    borderRadius: '999px', padding: '5px 14px', margin: '0 0 16px',
+                    alignSelf: 'flex-start',
                   }}
                 >
                   <Users size={13} color="#0f3d2e" />
@@ -249,11 +308,12 @@ const Hero = () => {
 
                 {/* H1 */}
                 <motion.h1
+                  className="hero-h1"
                   initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.1, duration: 0.55 }}
                   style={{
                     fontFamily: "'Playfair Display', serif",
-                    fontSize: 'clamp(32px, 3.8vw, 52px)',
+                    fontSize: 'clamp(28px, 3.8vw, 52px)',
                     fontWeight: 900, lineHeight: 1.08,
                     color: '#1c2416',
                     marginBottom: '14px',
@@ -265,6 +325,7 @@ const Hero = () => {
 
                 {/* Subtext */}
                 <motion.p
+                  className="hero-sub"
                   initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.18, duration: 0.55 }}
                   style={{
@@ -272,18 +333,20 @@ const Hero = () => {
                     maxWidth: '420px', marginBottom: '24px',
                   }}
                 >
-                  Term Insurance that protects your family's tomorrow<br />
+                  Term Insurance that protects your family's tomorrow
                   with high coverage, low premiums and complete peace of mind.
                 </motion.p>
 
                 {/* CTA buttons */}
                 <motion.div
+                  className="hero-cta-buttons"
                   initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.26, duration: 0.5 }}
                   style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '28px' }}
                 >
                   <motion.a
                     href="#"
+                    className="hero-cta-primary"
                     onClick={(e: React.MouseEvent) => {
                       e.preventDefault()
                       window.dispatchEvent(new Event('open-consultation-modal'))
@@ -291,7 +354,7 @@ const Hero = () => {
                     whileHover={{ scale: 1.04, y: -1 }} whileTap={{ scale: 0.97 }}
                     style={{
                       display: 'inline-flex', alignItems: 'center', gap: '7px',
-                      padding: '11px 24px', borderRadius: '999px',
+                      padding: '12px 24px', borderRadius: '999px',
                       background: '#0f3d2e', color: 'white',
                       fontSize: '14px', fontWeight: 700,
                       boxShadow: '0 6px 18px rgba(15,61,46,0.35)',
@@ -306,10 +369,12 @@ const Hero = () => {
                   </motion.a>
 
                   <motion.a
-                    href="#calculator" whileHover={{ scale: 1.04, y: -1 }} whileTap={{ scale: 0.97 }}
+                    href="#calculator"
+                    className="hero-cta-secondary"
+                    whileHover={{ scale: 1.04, y: -1 }} whileTap={{ scale: 0.97 }}
                     style={{
                       display: 'inline-flex', alignItems: 'center', gap: '7px',
-                      padding: '11px 22px', borderRadius: '999px',
+                      padding: '12px 22px', borderRadius: '999px',
                       background: 'white', color: '#0f3d2e',
                       fontSize: '14px', fontWeight: 700,
                       border: '1.5px solid rgba(15,61,46,0.18)',
@@ -324,8 +389,10 @@ const Hero = () => {
 
                 {/* Avatar group */}
                 <motion.div
+                  className="hero-avatar-row"
                   initial={{ opacity: 0 }} animate={{ opacity: 1 }}
                   transition={{ delay: 0.45 }}
+                  style={{ display: 'flex' }}
                 >
                   <AvatarGroup />
                 </motion.div>
@@ -333,7 +400,6 @@ const Hero = () => {
 
               {/* ══════════ RIGHT COLUMN ══════════ */}
               <div className="hero-visual" style={{ position: 'relative', height: '480px' }}>
-
 
                 {/* Peach / tan circle — top-left */}
                 <div className="hero-bg-shape" style={{
@@ -365,7 +431,7 @@ const Hero = () => {
                   <path d="M40 150 C40 150 65 115 62 78 C59 42 40 20 40 20" stroke="#0f3d2e" strokeWidth="1.5" fill="none" opacity="0.6"/>
                 </svg>
 
-                {/* Family image — perfectly matched to green circle size and centered */}
+                {/* Family image */}
                 <div className="hero-image-container" style={{
                   position: 'absolute',
                   top: '50%', left: '50%',
@@ -470,16 +536,13 @@ const Hero = () => {
                   />
                 </div>
 
-                {/* ── Shield badge — sits exactly on bottom edge of circular image, half-out ── */}
+                {/* ── Shield badge ── */}
                 <motion.div
                   initial={{ opacity: 0, scale: 0 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: 1.05, type: 'spring', stiffness: 220 }}
                   style={{
                     position: 'absolute',
-                    /* image is 420px tall, centered at top:50% of 480px container = top:30px
-                       image bottom edge = 30px + 420px = 450px from top of column
-                       badge is 68px tall, so top = 450px - 34px = 416px (half overlap) */
                     top: '416px',
                     left: '50%',
                     transform: 'translateX(-50%)',
@@ -498,22 +561,9 @@ const Hero = () => {
           </div>
         </div>
 
-        {/* ── TRUST BAR — Floating Pill Card ── */}
-        <div style={{
-          position: 'absolute',
-          bottom: '30px',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          width: '92%',
-          maxWidth: '1200px',
-          background: 'white',
-          borderRadius: '20px',
-          padding: '14px 28px',
-          boxShadow: '0 12px 40px rgba(0,0,0,0.07)',
-          zIndex: 20,
-          border: '1px solid rgba(0,0,0,0.05)',
-        }}>
-          <div style={{
+        {/* ── TRUST BAR — now in document flow (not absolute) ── */}
+        <div className="hero-trust-bar">
+          <div className="hero-trust-bar-inner" style={{
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -533,7 +583,7 @@ const Hero = () => {
                   borderRight: i < trustItems.length - 1 ? '1px solid #eaece9' : 'none',
                 }}
               >
-                {/* Icon circle — peach/tan tint */}
+                {/* Icon circle */}
                 <div style={{
                   width: 38, height: 38, borderRadius: '50%',
                   background: 'rgba(218,168,111,0.15)',
@@ -550,6 +600,9 @@ const Hero = () => {
             ))}
           </div>
         </div>
+
+        {/* Spacer for trust bar */}
+        <div style={{ height: '40px' }} />
 
       </div>
     </>

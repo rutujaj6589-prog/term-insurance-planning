@@ -150,6 +150,7 @@ const BenefitCard = ({ b, i }: { b: typeof benefits[0]; i: number }) => {
           },
         }}
         transition={{ duration: 0.28, ease: 'easeOut' }}
+        className="benefit-card"
         style={{
           position: 'relative', zIndex: 1,
           background: 'white',
@@ -179,6 +180,7 @@ const BenefitCard = ({ b, i }: { b: typeof benefits[0]; i: number }) => {
         <motion.div
           variants={{ hover: { rotate: [0, -8, 8, 0], scale: 1.12 } }}
           transition={{ duration: 0.45 }}
+          className="benefit-icon"
           style={{
             width: 58, height: 58,
             borderRadius: '50%',
@@ -196,6 +198,7 @@ const BenefitCard = ({ b, i }: { b: typeof benefits[0]; i: number }) => {
         <motion.div
           variants={{ hover: { color: b.color } }}
           transition={{ duration: 0.2 }}
+          className="benefit-title"
           style={{
             fontSize: '13px',
             fontWeight: 700,
@@ -207,7 +210,7 @@ const BenefitCard = ({ b, i }: { b: typeof benefits[0]; i: number }) => {
         </motion.div>
 
         {/* Desc */}
-        <div style={{
+        <div className="benefit-desc" style={{
           fontSize: '11.5px',
           color: '#7a8c82',
           lineHeight: 1.6,
@@ -232,6 +235,25 @@ const WhyEssential = () => {
       position: 'relative',
       overflow: 'hidden',
     }}>
+      <style>{`
+        @media (max-width: 1200px) {
+          .why-essential-grid { grid-template-columns: repeat(4, 1fr) !important; }
+        }
+        @media (max-width: 900px) {
+          .why-essential-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 12px !important; }
+          .benefit-card { padding: 22px 12px 18px !important; }
+        }
+        @media (max-width: 640px) {
+          .why-essential-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 12px !important; }
+          .benefit-card { padding: 20px 10px 16px !important; }
+          .benefit-icon { width: 48px !important; height: 48px !important; }
+          .benefit-title { font-size: 12px !important; }
+          .benefit-desc { font-size: 11px !important; }
+        }
+        @media (max-width: 375px) {
+          .why-essential-grid { grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
+        }
+      `}</style>
 
       {/* Background decorative circles */}
       <div style={{
@@ -326,7 +348,7 @@ const WhyEssential = () => {
         {/* ── Cards grid ── */}
         <div className="why-essential-grid" style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(8, 1fr)',
+          gridTemplateColumns: 'repeat(4, 1fr)',
           gap: '14px',
           alignItems: 'stretch',
         }}>

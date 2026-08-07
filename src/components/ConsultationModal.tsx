@@ -47,7 +47,8 @@ export default function ConsultationModal() {
             backdropFilter: 'blur(6px)',
             zIndex: 9999,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            padding: '20px',
+            padding: '16px',
+            overflowY: 'auto',
           }}
         >
           <motion.div
@@ -59,11 +60,13 @@ export default function ConsultationModal() {
             style={{
               background: 'white',
               borderRadius: '24px',
-              padding: '36px 32px',
+              padding: 'clamp(20px, 5vw, 36px) clamp(16px, 4vw, 32px)',
               width: '100%',
               maxWidth: '440px',
               position: 'relative',
               boxShadow: '0 24px 50px rgba(0,0,0,0.15)',
+              maxHeight: '90vh',
+              overflowY: 'auto',
             }}
           >
             {/* Close button */}

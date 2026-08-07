@@ -99,6 +99,20 @@ export default function Testimonials() {
       position: 'relative',
       overflow: 'hidden',
     }}>
+      <style>{`
+        /* ── 2 cards on tablet ── */
+        @media (max-width: 900px) {
+          .testimonials-slider { grid-template-columns: repeat(4, calc(50% - 8px)) !important; }
+        }
+        /* ── 1 card on mobile ── */
+        @media (max-width: 640px) {
+          .testimonials-slider { grid-template-columns: repeat(4, calc(100%)) !important; gap: 0 !important; }
+          .testimonials-arrow { width: 36px !important; height: 36px !important; }
+        }
+        @media (max-width: 480px) {
+          .testimonials-arrow { width: 32px !important; height: 32px !important; }
+        }
+      `}</style>
       <div style={{ position:'absolute',top:'-60px',left:'-60px',width:'280px',height:'280px',borderRadius:'50%',background:'radial-gradient(circle,rgba(200,146,42,0.07) 0%,transparent 70%)',pointerEvents:'none' }}/>
       <div style={{ position:'absolute',bottom:'-60px',right:'-60px',width:'280px',height:'280px',borderRadius:'50%',background:'radial-gradient(circle,rgba(15,61,46,0.06) 0%,transparent 70%)',pointerEvents:'none' }}/>
 
@@ -149,6 +163,7 @@ export default function Testimonials() {
         >
           {/* prev arrow */}
           <motion.button
+            className="testimonials-arrow"
             whileHover={{ scale:1.1, boxShadow:'0 6px 20px rgba(0,0,0,0.13)' }}
             whileTap={{ scale:0.95 }}
             onClick={prev}
@@ -192,6 +207,7 @@ export default function Testimonials() {
 
           {/* next arrow */}
           <motion.button
+            className="testimonials-arrow"
             whileHover={{ scale:1.1, boxShadow:'0 6px 20px rgba(0,0,0,0.13)' }}
             whileTap={{ scale:0.95 }}
             onClick={next}

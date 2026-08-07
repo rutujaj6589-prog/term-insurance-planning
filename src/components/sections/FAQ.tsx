@@ -100,6 +100,20 @@ export default function FAQ() {
       position: 'relative',
       overflow: 'hidden',
     }}>
+      <style>{`
+        @media (max-width: 640px) {
+          .faq-pills-row { flex-wrap: nowrap !important; overflow-x: auto !important; justify-content: flex-start !important; padding-bottom: 8px !important; -ms-overflow-style: none; scrollbar-width: none; }
+          .faq-pills-row::-webkit-scrollbar { display: none; }
+          .faq-pills-row button { flex-shrink: 0; }
+          .faq-answer-text { padding: 0 16px 18px 32px !important; font-size: 13px !important; }
+          .faq-question-btn { padding: 14px 16px !important; }
+          .faq-question-text { font-size: 13.5px !important; }
+          .faq-bottom-cta { padding: 24px 20px !important; }
+          .faq-bottom-cta h3 { font-size: 17px !important; }
+          .faq-bottom-btns { flex-direction: column !important; align-items: stretch !important; }
+          .faq-bottom-btns a { text-align: center; justify-content: center; }
+        }
+      `}</style>
 
       {/* bg blobs */}
       <div style={{ position:'absolute',top:'-80px',right:'-80px',width:'320px',height:'320px',borderRadius:'50%',background:'radial-gradient(circle,rgba(15,61,46,0.05) 0%,transparent 70%)',pointerEvents:'none' }}/>
@@ -160,6 +174,7 @@ export default function FAQ() {
 
         {/* ── Category filter pills ── */}
         <motion.div
+          className="faq-pills-row"
           initial={{ opacity:0, y:16 }}
           animate={inView ? { opacity:1, y:0 } : {}}
           transition={{ delay:0.25 }}
@@ -224,6 +239,7 @@ export default function FAQ() {
                   <motion.button
                     onClick={() => setOpen(isOpen ? null : i)}
                     whileHover={{ background: isOpen ? 'transparent' : 'rgba(0,0,0,0.015)' }}
+                    className="faq-question-btn"
                     style={{
                       width:'100%', display:'flex', alignItems:'center', gap:'14px',
                       padding:'18px 22px', background:'transparent',
@@ -238,11 +254,14 @@ export default function FAQ() {
                     />
 
                     {/* question text */}
-                    <span style={{
-                      flex:1, fontSize:'15px', fontWeight:700,
-                      color: isOpen ? catColor : '#1c2e25',
-                      lineHeight:1.35, transition:'color 0.25s',
-                    }}>
+                    <span
+                      className="faq-question-text"
+                      style={{
+                        flex:1, fontSize:'15px', fontWeight:700,
+                        color: isOpen ? catColor : '#1c2e25',
+                        lineHeight:1.35, transition:'color 0.25s',
+                      }}
+                    >
                       {faq.q}
                     </span>
 
@@ -290,6 +309,7 @@ export default function FAQ() {
                           initial={{ y:-8 }}
                           animate={{ y:0 }}
                           transition={{ duration:0.35 }}
+                          className="faq-answer-text"
                           style={{
                             padding:'0 22px 22px 44px',
                             fontSize:'13.5px', color:'#4a5c52',
@@ -314,6 +334,7 @@ export default function FAQ() {
           initial={{ opacity:0, y:20 }}
           animate={inView ? { opacity:1, y:0 } : {}}
           transition={{ delay:0.5 }}
+          className="faq-bottom-cta"
           style={{
             textAlign:'center', marginTop:'52px',
             padding:'32px 40px', borderRadius:'24px',
@@ -335,7 +356,7 @@ export default function FAQ() {
           <p style={{ fontSize:'13px',color:'rgba(255,255,255,0.65)',marginBottom:'22px' }}>
             Get personalised answers in under 2 minutes.
           </p>
-          <div style={{ display:'flex',gap:'12px',justifyContent:'center',flexWrap:'wrap' }}>
+          <div className="faq-bottom-btns" style={{ display:'flex',gap:'12px',justifyContent:'center',flexWrap:'wrap' }}>
             <motion.a
               href="#contact"
               whileHover={{ scale:1.04, y:-2 }}

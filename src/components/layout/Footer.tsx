@@ -42,6 +42,23 @@ export default function Footer() {
       position: 'relative',
       overflow: 'hidden',
     }}>
+      <style>{`
+        @media (max-width: 1100px) {
+          .footer-grid { grid-template-columns: 1.5fr 1fr 1fr 1fr !important; gap: 24px !important; }
+          .footer-newsletter-col { grid-column: span 4 !important; }
+        }
+        @media (max-width: 768px) {
+          .footer-grid { grid-template-columns: 1fr 1fr !important; gap: 28px !important; }
+          .footer-brand-col { grid-column: span 2 !important; }
+          .footer-newsletter-col { grid-column: span 2 !important; }
+        }
+        @media (max-width: 480px) {
+          .footer-grid { grid-template-columns: 1fr !important; gap: 20px !important; }
+          .footer-brand-col { grid-column: span 1 !important; }
+          .footer-newsletter-col { grid-column: span 1 !important; }
+          .footer-bottom { flex-direction: column !important; align-items: flex-start !important; gap: 10px !important; }
+        }
+      `}</style>
 
       {/* top wave */}
       <div style={{ position:'absolute',top:0,left:0,right:0,height:'4px',background:'linear-gradient(90deg,#c8922a,#e8b84b,#c8922a)' }}/>
@@ -62,7 +79,7 @@ export default function Footer() {
         }}>
 
           {/* brand col */}
-          <div>
+          <div className="footer-brand-col">
             {/* logo */}
             <div style={{ display:'flex', alignItems:'center', gap:'14px', margin:'18px 0 22px' }}>
               <div style={{
@@ -141,7 +158,7 @@ export default function Footer() {
           ))}
 
           {/* newsletter col */}
-          <div>
+          <div className="footer-newsletter-col">
             <h4 style={{
               fontSize:'11px', fontWeight:800, color:'white',
               letterSpacing:'1.5px', textTransform:'uppercase' as const,

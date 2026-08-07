@@ -20,6 +20,20 @@ export default function Contact() {
       overflow: 'hidden',
       minHeight: '360px',
     }}>
+      <style>{`
+        @media (max-width: 900px) {
+          .contact-grid { grid-template-columns: 1fr !important; }
+          .contact-center-col { display: none !important; }
+          .contact-actions { flex-direction: column !important; align-items: stretch !important; }
+          .contact-actions a { text-align: center; justify-content: center; }
+          .contact-checklist { flex-direction: row !important; flex-wrap: wrap !important; }
+          .contact-checklist > div { flex: 1; min-width: 140px; }
+        }
+        @media (max-width: 640px) {
+          .contact-heading-h2 { font-size: 28px !important; }
+          .contact-actions a { font-size: 13px !important; padding: 12px 20px !important; }
+        }
+      `}</style>
 
       {/* decorative blobs */}
       <div style={{ position:'absolute',top:'-60px',left:'-60px',width:'280px',height:'280px',borderRadius:'50%',background:'radial-gradient(circle,rgba(200,146,42,0.18) 0%,transparent 70%)',pointerEvents:'none' }}/>
@@ -172,6 +186,7 @@ export default function Contact() {
 
           {/* ── CENTRE: family image placeholder with shield ── */}
           <motion.div
+            className="contact-center-col"
             initial={{ opacity:0, y:30, scale:0.95 }}
             animate={inView ? { opacity:1, y:0, scale:1 } : {}}
             transition={{ delay:0.2, duration:0.65 }}
@@ -229,6 +244,7 @@ export default function Contact() {
 
           {/* ── RIGHT: checklist ── */}
           <motion.div
+            className="contact-checklist"
             initial={{ opacity:0, x:40 }}
             animate={inView ? { opacity:1, x:0 } : {}}
             transition={{ delay:0.25, duration:0.6 }}

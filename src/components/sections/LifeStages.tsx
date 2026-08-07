@@ -128,6 +128,26 @@ export default function LifeStages() {
       position: 'relative',
       overflow: 'hidden',
     }}>
+      <style>{`
+        @media (max-width: 900px) {
+          .life-stages-detail { padding: 24px 22px !important; }
+          .life-stages-detail-row { gap: 20px !important; }
+        }
+        @media (max-width: 640px) {
+          .life-stages-timeline-svg { display: none !important; }
+          .life-stages-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 12px !important; }
+          .life-stages-detail { padding: 20px 16px !important; margin-top: 24px !important; border-radius: 20px !important; }
+          .life-stages-emoji-badge { width: 60px !important; height: 60px !important; font-size: 26px !important; border-radius: 16px !important; }
+          .life-stages-title-text { font-size: 18px !important; }
+          .life-stages-detail-text { font-size: 12.5px !important; }
+          .life-stages-label { font-size: 13px !important; }
+          .life-stages-desc { font-size: 11px !important; }
+        }
+        @media (max-width: 480px) {
+          .life-stages-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; }
+          .life-stages-detail-progress { display: none !important; }
+        }
+      `}</style>
 
       {/* dot grid */}
       <div style={{ position:'absolute',inset:0,backgroundImage:'radial-gradient(circle,rgba(15,61,46,0.035) 1px,transparent 1px)',backgroundSize:'28px 28px',pointerEvents:'none' }}/>
@@ -187,11 +207,9 @@ export default function LifeStages() {
         {/* ── Timeline wrapper ── */}
         <div style={{ position:'relative' }}>
 
-          {/* ══ SVG connecting line — sits BETWEEN circles, not above ══
-              The grid has 6 equal columns. Each circle is centered in its col.
-              We draw segments from right-edge of circle N to left-edge of circle N+1.
-              Using a viewBox that matches the grid so % coords work.             */}
+          {/* ══ SVG connecting line — hidden on mobile via CSS class ══ */}
           <svg
+            className="life-stages-timeline-svg"
             viewBox="0 0 600 88"
             preserveAspectRatio="none"
             style={{
@@ -334,11 +352,12 @@ export default function LifeStages() {
                   <motion.div
                     animate={{ color: active === s.id ? s.color : '#1c2e25' }}
                     transition={{ duration:0.25 }}
-                    style={{ fontSize:'15px', fontWeight:800, lineHeight:1.2, marginBottom:'6px' }}
+                    className="life-stages-label"
+                    style={{ fontSize:'14px', fontWeight:800, lineHeight:1.2, marginBottom:'5px' }}
                   >
                     {s.label}
                   </motion.div>
-                  <div style={{ fontSize:'12.5px', color:'#7a8c82', lineHeight:1.6, maxWidth:'110px', margin:'0 auto' }}>
+                  <div className="life-stages-desc" style={{ fontSize:'12px', color:'#7a8c82', lineHeight:1.5, maxWidth:'100px', margin:'0 auto' }}>
                     {s.desc}
                   </div>
                 </motion.div>

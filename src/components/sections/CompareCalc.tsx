@@ -75,6 +75,7 @@ const Sel = ({ value, onChange, opts }: {
 
 /* ════════ MAIN ════════ */
 export default function CompareCalc() {
+  /* ── inline styles for mobile ── */
   const ref    = useRef(null)
   const inView = useInView(ref, { once: true, margin: '-60px' })
   const calc   = usePremium()
@@ -84,6 +85,21 @@ export default function CompareCalc() {
       background:'linear-gradient(180deg,#f5f0e7 0%,#ede8de 100%)',
       padding:'72px 0 68px', position:'relative', overflow:'hidden',
     }}>
+      <style>{`
+        @media (max-width: 900px) {
+          .compare-card-inner { grid-template-columns: 1fr !important; }
+          .compare-result { width: 100% !important; border-radius: 0 0 24px 24px !important; }
+          .compare-table th { font-size: 9px !important; padding: 6px 4px !important; }
+          .compare-table td { font-size: 10.5px !important; }
+        }
+        @media (max-width: 640px) {
+          .compare-grid { grid-template-columns: 1fr !important; }
+          .compare-table th { white-space: normal !important; word-break: break-word !important; }
+        }
+        @media (max-width: 480px) {
+          .compare-form-title { font-size: 15px !important; }
+        }
+      `}</style>
       <div style={{ position:'absolute',top:'-80px',right:'-80px',width:'300px',height:'300px',borderRadius:'50%',background:'radial-gradient(circle,rgba(15,61,46,0.06) 0%,transparent 70%)',pointerEvents:'none' }}/>
       <div style={{ position:'absolute',bottom:'-60px',left:'-60px',width:'260px',height:'260px',borderRadius:'50%',background:'radial-gradient(circle,rgba(200,146,42,0.07) 0%,transparent 70%)',pointerEvents:'none' }}/>
 
@@ -167,7 +183,7 @@ export default function CompareCalc() {
               <div style={{ fontSize:'14px', fontWeight:700, color:'#f5c84a', marginTop:'3px' }}>Wins Over Other Plans</div>
             </motion.div>
 
-            <table style={{ width:'100%', borderCollapse:'collapse', fontSize:'12px', flex:1 }}>
+            <table className="compare-table" style={{ width:'100%', borderCollapse:'collapse', fontSize:'12px', flex:1 }}>
               <thead>
                 <tr>
                   {['Features','Term Insurance','Savings Plan','ULIP','Endowment'].map((h, hi) => (
@@ -213,21 +229,22 @@ export default function CompareCalc() {
               borderRadius:'24px',
               boxShadow:'0 4px 20px rgba(0,0,0,0.07)',
               border:'1px solid rgba(0,0,0,0.05)',
-              display:'grid',
-              gridTemplateColumns:'1fr auto',   /* form | result */
               overflow:'hidden',
             }}
           >
+            {/* Inner grid: form + result side by side on desktop, stacked on mobile */}
+            <div className="compare-card-inner" style={{ display:'grid', gridTemplateColumns:'1fr auto' }}>
 
-            {/* ── LEFT: Calculator form ── */}
-            <div style={{ padding:'28px 22px', display:'flex', flexDirection:'column', gap:'0' }}>
-              <motion.h3
-                initial={{ opacity:0, y:10 }} animate={inView ? { opacity:1, y:0 } : {}}
-                transition={{ delay:0.28 }}
-                style={{ fontSize:'18px', fontWeight:800, color:'#1c2416', margin:'0 0 18px 0', lineHeight:1.2 }}
-              >
-                <span style={{ color:'#c8922a' }}>Calculate</span> Your Premium
-              </motion.h3>
+              {/* ── LEFT: Calculator form ── */}
+              <div style={{ padding:'28px 22px', display:'flex', flexDirection:'column', gap:'0' }}>
+                <motion.h3
+                  className="compare-form-title"
+                  initial={{ opacity:0, y:10 }} animate={inView ? { opacity:1, y:0 } : {}}
+                  transition={{ delay:0.28 }}
+                  style={{ fontSize:'18px', fontWeight:800, color:'#1c2416', margin:'0 0 18px 0', lineHeight:1.2 }}
+                >
+                  <span style={{ color:'#c8922a' }}>Calculate</span> Your Premium
+                </motion.h3>
 
               <div style={{ display:'flex', flexDirection:'column', gap:'8px' }}>
 
@@ -267,7 +284,7 @@ export default function CompareCalc() {
               </div>
             </div>
 
-            {/* ── RIGHT: Estimated Premium result card ── */}
+              {/* ── RIGHT: Estimated Premium result card ── */}
             <motion.div
               className="compare-result"
               initial={{ opacity:0, scale:0.92 }} animate={inView ? { opacity:1, scale:1 } : {}}
@@ -345,6 +362,7 @@ export default function CompareCalc() {
               </motion.a>
             </motion.div>
 
+            </div>{/* end compare-card-inner */}
           </motion.div>
           {/* end COL 2 */}
 
